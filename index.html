@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>PhytoPredict KZ — Агроплатформа Evovox</title>
+    <style>
+        :root {
+            --primary-green: #388E3C;
+            --light-green: #C8E6C9;
+            --beige-soil: #F4F1EA;
+            --white: #FFFFFF;
+            --dark-green: #1B5E20;
+            --text-main: #263238;
+            --text-muted: #546E7A;
+            --border-color: #CFD8DC;
+            --status-healthy: #2E7D32;
+            --status-warning: #F5B041;
+            --status-critical: #C62828;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--beige-soil);
+            color: var(--text-main);
+            margin: 0;
+            padding: 12px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .app-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-text h1 { margin: 0; font-size: 1.7rem; color: var(--dark-green); font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; }
+        .logo-text p { margin: 0; color: var(--text-muted); font-size: 0.8rem; font-weight: 500; }
+
+        /* Навигационная панель - Разделы (Вкладки) */
+        nav {
+            display: flex;
+            gap: 5px;
+            background: #ECEFF1;
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .tab-btn.active {
+            background: var(--white);
+            color: var(--dark-green);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .system-badge-grid { display: flex; gap: 8px; }
+        .sys-badge {
+            background: #F8F9FA;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .sys-badge strong { display: block; font-size: 1rem; color: var(--text-main); }
+
+        /* Сетка макета для мониторинга */
+        .workspace-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+        }
+        @media (max-width: 850px) { .workspace-layout { grid-template-columns: 1fr; } }
+
+        .section-title {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            font-weight: 700;
+            border-bottom: 2px solid var(--primary-green);
+            padding-bottom: 4px;
+        }
+
+        .panel-card {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .cabinet-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+        }
+        .cabinet-info div { background: #F8F9FA; padding: 10px; border-radius: 6px; border: 1px solid #CFD8DC; }
+
+        /* Строгая промышленная офлайн-карта */
+        .map-matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            aspect-ratio: 16/10;
+            background: #FAFAFA;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .map-sector {
+            background: #EDF2F4;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+        .map-sector.active { 
+            background: var(--light-green); 
+            border: 2px solid var(--dark-green); 
+        }
+        .sector-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #90A4AE; margin-top: 6px; }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .metric-widget { background: #F8F9FA; border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; }
+        .metric-widget .value { font-size: 1.4rem; font-weight: 700; color: var(--dark-green); }
+        .metric-widget .title { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+
+        .risk-bars-container { display: flex; flex-direction: column; gap: 12px; }
+        .risk-bar-row { font-size: 0.85rem; }
+        .risk-bar-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+        .bar-bg { background: #ECEFF1; height: 6px; border-radius: 3px; overflow: hidden; }
+        .bar-fill { height: 100%; width: 0%; background: var(--primary-green); transition: width 0.3s ease; }
+
+        /* Стилизация таблицы нового раздела ИИ-Геопоиска */
+        .geo-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+        .geo-table th, .geo-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .geo-table th { background: #F8F9FA; color: var(--text-main); font-weight: 700; }
+        .badge-score {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        .score-high { background: #E8F5E9; color: #2E7D32; }
+        .score-mid { background: #FFF3E0; color: #E65100; }
+
+        /* Раздел Уведомлений */
+        .notification-ticker { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .notif-item { padding: 10px; border-radius: 4px; background: #FFF3E0; border-left: 4px solid #F5B041; font-size: 0.82rem; color: #E65100; font-weight: 500; }
+        .notif-item.ai-announcement { background: #E3F2FD; border-left: 4px solid #2196F3; color: #0D47A1; }
+
+        .eco-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        @media (max-width: 600px) { .eco-grid { grid-template-columns: 1fr 1fr; } }
+        .eco-cell { background: #F8F9FA; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; text-align: center; }
+        .eco-cell strong { display: block; font-size: 1.2rem; color: var(--dark-green); margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <div class="logo-area">
+                <svg width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 78 Q 50 68 80 78" stroke="var(--dark-green)" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M25 86 Q 50 76 75 86" stroke="var(--primary-green)" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M50 72 V 22" stroke="#FFB300" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M50 32 Q 32 32 44 20 Q 50 26 50 32" fill="#FFC107"/>
+                    <path d="M50 46 Q 30 46 42 34 Q 50 40 50 46" fill="#FFB300"/>
+                    <path d="M50 60 Q 28 60 40 48 Q 50 54 50 60" fill="#FFA000"/>
+                    <path d="M50 32 Q 68 32 56 20 Q 50 26 50 32" fill="#FFB300"/>
+                    <path d="M50 46 Q 70 46 58 34 Q 50 40 50 46" fill="#FFC107"/>
+                    <path d="M50 60 Q 72 60 60 48 Q 50 54 50 60" fill="#FFB300"/>
+                    <path d="M50 64 Q 72 64 66 48 Q 56 56 50 64" fill="var(--primary-green)"/>
+                </svg>
+                <div class="logo-text">
+                    <h1>evovox</h1>
+                    <p>PhytoPredict KZ • Информационная Агропанель</p>
+                </div>
+            </div>
+            <div class="system-badge-grid">
+                <div class="sys-badge">Датчики IoT<strong>16 ед.</strong></div>
+                <div class="sys-badge">Статус ядра<strong id="badge-status">Загрузка...</strong></div>
+            </div>
+        </header>
+
+        <nav>
+            <button class="tab-btn active" onclick="switchTab('tab-monitoring')"> Мониторинг полей</button>
+            <button class="tab-btn" onclick="switchTab('tab-geoai')"> ИИ-Геопоиск земель (GPS)</button>
+            <button class="tab-btn" onclick="switchTab('tab-ecology')"> Экология и Логи</button>
+        </nav>
+
+        <div id="tab-monitoring" class="tab-content active">
+            <div class="workspace-layout">
+                <div class="panel-card">
+                    <div class="section-title">Карта контролируемых секторов</div>
+                    <div class="map-matrix">
+                        <div class="map-sector" id="Sector_A" onclick="selectSector('Sector_A')">Сектор А<div class="sector-status-dot" id="dot-Sector_A"></div></div>
+                        <div class="map-sector" id="Sector_B" onclick="selectSector('Sector_B')">Сектор B<div class="sector-status-dot" id="dot-Sector_B"></div></div>
+                        <div class="map-sector" id="Sector_C" onclick="selectSector('Sector_C')">Сектор C<div class="sector-status-dot" id="dot-Sector_C"></div></div>
+                        <div class="map-sector" id="Sector_D" onclick="selectSector('Sector_D')">Сектор D<div class="sector-status-dot" id="dot-Sector_D"></div></div>
+                    </div>
+                    
+                    <div class="section-title" style="margin-top:20px;">Паспорт выбранного участка</div>
+                    <div class="cabinet-info">
+                        <div>Идентификатор: <strong id="cab-name">--</strong></div>
+                        <div>Площадь контура: <strong id="cab-area">--</strong></div>
+                        <div>Текущая культура: <strong id="cab-crop">--</strong></div>
+                        <div>Ист. урожайность: <strong id="cab-yield">--</strong></div>
+                        <div style="grid-column: span 2; background: #ECEFF1;">Глонасс/GPS привязка: <strong id="cab-gps" style="color:var(--dark-green);">--</strong></div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="section-title">Телеметрия с датчиков (Каждые 2 сек)</div>
+                    <div class="analytics-grid">
+                        <div class="metric-widget"><div class="title">Температура воздуха</div><div class="value" id="val-temp">-- °C</div></div>
+                        <div class="metric-widget"><div class="title">Влажность почвы</div><div class="value" id="val-soil">-- %</div></div>
+                        <div class="metric-widget"><div class="title">Влажность воздуха</div><div class="value" id="val-air">-- %</div></div>
+                        <div class="metric-widget"><div class="title">Инсоляция (Свет)</div><div class="value" id="val-light">-- лк</div></div>
+                    </div>
+
+                    <div class="section-title">Вероятностный расчёт агро-рисков от ИИ</div>
+                    <div class="risk-bars-container">
+                        <div class="risk-bar-row"><div class="risk-bar-header"><span>Грибковые инфекции (споры)</span><span id="prob-fungal">0%</span></div><div class="bar-bg"><div class="bar-fill" id="bar-fungal"></div></div></div>
+                        <div class="risk-bar-row"><div class="risk-bar-header"><span>Дефицит влаги / Засуха</span><span id="prob-deficit">0%</span></div><div class="bar-bg"><div class="bar-fill" id="bar-deficit"></div></div></div>
+                        <div class="risk-bar-row"><div class="risk-bar-header"><span>Затопление / Кислородное голодание</span><span id="prob-flooding">0%</span></div><div class="bar-bg"><div class="bar-fill" id="bar-flooding"></div></div></div>
+                        <div class="risk-bar-row"><div class="risk-bar-header"><span>Термический стресс растений</span><span id="prob-thermal">0%</span></div><div class="bar-bg"><div class="bar-fill" id="bar-thermal"></div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-geoai" class="tab-content">
+            <div class="panel-card">
+                <div class="section-title">Результаты спутникового ИИ-сканирования региона (Поиск плодородных зон)</div>
+                <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:20px;">
+                    Алгоритм Evovox анализирует свободные внешние кадастровые контуры по GPS-координатам, сопоставляя историческую влажность, тип почвы, удаленность от водоемов и текущую розу ветров.
+                </p>
+                <table class="geo-table">
+                    <thead>
+                        <tr>
+                            <th>Географический регион</th>
+                            <th>Координаты GPS</th>
+                            <th>Индекс плодородия</th>
+                            <th>Микроклимат</th>
+                            <th>Тип почвы</th>
+                            <th>Целевая культура</th>
+                        </tr>
+                    </thead>
+                    <tbody id="geo-table-body">
+                        <tr><td colspan="6" style="text-align:center;">Опрос спутниковой матрицы...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-ecology" class="tab-content">
+            <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:20px;">
+                <div class="panel-card">
+                    <div class="section-title">Сводная лента системы и объявлений ИИ</div>
+                    <div class="notification-ticker" id="notif-box">
+                        <div class="notif-item">Связь со спутниками установлена...</div>
+                    </div>
+                </div>
+                <div class="panel-card">
+                    <div class="section-title">Текущие рекомендации для секторов</div>
+                    <div style="background:#F8F9FA; border-left:4px solid var(--primary-green); padding:12px; font-size:0.88rem; border-radius:4px;" id="rec-box">
+                        Выберите сектор на вкладке мониторинга.
+                    </div>
+                    
+                    <div class="section-title" style="margin-top:25px;">Экологический баланс хозяйства</div>
+                    <div class="eco-grid">
+                        <div class="eco-cell">Сбережение воды<strong id="eco-water">--</strong></div>
+                        <div class="eco-cell">Снижение химии<strong id="eco-chem">--</strong></div>
+                        <div class="eco-cell">Защищено культур<strong id="eco-yield">--</strong></div>
+                        <div class="eco-cell">Нагрузка на почву<strong id="eco-load">--</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSelectedSector = "Sector_A";
+        let globalCachedData = null;
+        let lastSentNotification = ""; 
+
+        let serverUrl = window.location.origin;
+        if (serverUrl.startsWith('file://')) {
+            serverUrl = 'http://127.0.0.1:5000';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function selectSector(sectorKey) {
+            currentSelectedSector = sectorKey;
+            document.querySelectorAll('.map-sector').forEach(el => el.classList.remove('active'));
+            const targetEl = document.getElementById(sectorKey);
+            if(targetEl) targetEl.classList.add('active');
+            if(globalCachedData) updateUI();
+        }
+
+        function updateRiskBar(id, value) {
+            const label = document.getElementById(`prob-${id}`);
+            const bar = document.getElementById(`bar-${id}`);
+            if(label && bar) {
+                label.innerText = value + '%';
+                bar.style.width = value + '%';
+                bar.style.backgroundColor = value > 50 ? 'var(--status-critical)' : (value > 25 ? 'var(--status-warning)' : 'var(--primary-green)');
+            }
+        }
+
+        function updateUI() {
+            const sector = globalCachedData.sectors[currentSelectedSector];
+            document.getElementById('cab-name').innerText = sector.name;
+            document.getElementById('cab-area').innerText = sector.area;
+            document.getElementById('cab-crop').innerText = sector.crop;
+            document.getElementById('cab-yield').innerText = sector.history_yield;
+            document.getElementById('cab-gps').innerText = sector.gps;
+
+            document.getElementById('val-temp').innerText = sector.temp.toFixed(1) + ' °C';
+            document.getElementById('val-soil').innerText = sector.soil_moist.toFixed(1) + ' %';
+            document.getElementById('val-air').innerText = sector.air_hum.toFixed(1) + ' %';
+            document.getElementById('val-light').innerText = sector.light.toLocaleString('ru-RU') + ' лк';
+
+            updateRiskBar('fungal', sector.diagnostics.fungal);
+            updateRiskBar('deficit', sector.diagnostics.water_deficit);
+            updateRiskBar('flooding', sector.diagnostics.waterlogging);
+            updateRiskBar('thermal', sector.diagnostics.thermal_stress);
+
+            document.getElementById('rec-box').innerText = `${sector.name}: ${globalCachedData.ai_recommendations[currentSelectedSector]}`;
+        }
+
+        function loadTelemetry() {
+            fetch(serverUrl + '/api/telemetry')
+                .then(res => res.json())
+                .then(data => {
+                    globalCachedData = data;
+                    
+                    // Обновление вкладки Мониторинга секторов
+                    let fieldsHealthy = true;
+                    for (let key in data.sectors) {
+                        const sec = data.sectors[key];
+                        const dot = document.getElementById(`dot-${key}`);
+                        if(dot) {
+                            if(sec.map_status === 'critical') { dot.style.backgroundColor = 'var(--status-critical)'; fieldsHealthy = false; }
+                            else if(sec.map_status === 'warning') { dot.style.backgroundColor = 'var(--status-warning)'; fieldsHealthy = false; }
+                            else { dot.style.backgroundColor = 'var(--status-healthy)'; }
+                        }
+                    }
+                    
+                    const statusBadge = document.getElementById('badge-status');
+                    statusBadge.innerText = fieldsHealthy ? "СТАБИЛЬНО" : "РИСКИ";
+                    statusBadge.style.color = fieldsHealthy ? 'var(--dark-green)' : 'var(--status-critical)';
+
+                    updateUI();
+
+                    // Наполнение таблицы ИИ Геопоиска новых земель
+                    const geoTableBody = document.getElementById('geo-table-body');
+                    geoTableBody.innerHTML = '';
+                    data.ai_gps_discoveries.forEach(land => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${land.region}</strong></td>
+                            <td style="font-family:monospace; color:#0288D1;">${land.gps}</td>
+                            <td><span class="badge-score ${land.fertility > 80 ? 'score-high':'score-mid'}">${land.fertility}%</span></td>
+                            <td><span class="badge-score ${land.climate_score > 80 ? 'score-high':'score-mid'}">${land.climate_score}%</span></td>
+                            <td>${land.soil_type}</td>
+                            <td><span style="color:var(--dark-green); font-weight:600;">${land.rec_crop}</span></td>
+                        `;
+                        geoTableBody.appendChild(tr);
+                    });
+
+                    // Вывод системных логов и объявлений ИИ
+                    const notifBox = document.getElementById('notif-box');
+                    notifBox.innerHTML = '';
+                    data.global_notifications.forEach(msg => {
+                        const div = document.createElement('div');
+                        if (msg.startsWith("")) {
+                            div.className = 'notif-item ai-announcement';
+                        } else {
+                            div.className = 'notif-item';
+                        }
+                        div.innerText = msg;
+                        notifBox.appendChild(div);
+                    });
+
+                    // Экологические виджеты
+                    document.getElementById('eco-water').innerText = data.eco.water_saved_pct + '%';
+                    document.getElementById('eco-chem').innerText = data.eco.chemicals_reduced_pct + '%';
+                    document.getElementById('eco-yield').innerText = data.eco.saved_yield_tons + ' т';
+                    document.getElementById('eco-load').innerText = data.eco.soil_load_index;
+                })
+                .catch(err => {
+                    document.getElementById('badge-status').innerText = "ОФЛАЙН";
+                    document.getElementById('badge-status').style.color = 'var(--status-critical)';
+                });
+        }
+
+        selectSector('Sector_A');
+        setInterval(loadTelemetry, 2000);
+        loadTelemetry();
+    </script>
+</body>
+</html>
